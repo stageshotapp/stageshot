@@ -1119,12 +1119,13 @@ input[type="range"]::-webkit-slider-thumb {
 
 .modal-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px 8px;
   font-size: 11.5px;
   color: var(--text-dim);
-  padding-top: 4px;
+  padding-top: 6px;
   border-top: 1px solid var(--border);
 }
 
@@ -1233,4 +1234,116 @@ input[type="range"]::-webkit-slider-thumb {
 
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 48px 1fr 276px; }
+}
+
+@media (max-width: 900px) {
+  html, body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: auto;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .topbar-center {
+    flex: 1 1 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .topbar-center::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topbar-right {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+  }
+
+  .stage-area {
+    order: 1;
+    min-height: 44vh;
+    max-height: 60vh;
+    padding: 14px 12px 58px;
+  }
+
+  .tool-rail {
+    order: 2;
+    flex-direction: row;
+    width: 100%;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+  .tool-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tool-group,
+  .color-swatches,
+  .tool-rail-footer {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tool-rail-footer {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .rail-divider {
+    width: 1px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .inspector {
+    order: 3;
+    border-left: none;
+    width: 100%;
+    min-height: auto;
+  }
+
+  .inspector-body {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 520px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card {
+    padding: 16px;
+  }
 }
