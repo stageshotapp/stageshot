@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StageShot — Screenshot Polish &amp; Framed Demo Studio</title>
+  <meta name="description" content="Turn raw screenshots and live screen captures into launch-ready 3D product visuals and 60fps framed demo videos. 100% browser-local, zero signup." />
+  <link rel="canonical" href="https://app.stageshot.workers.dev/" />
+  <meta property="og:title" content="StageShot — Screenshot Polish &amp; Framed Demo Studio" />
+  <meta property="og:description" content="Zero-dependency, browser-local studio for 3D framed screenshots, spotlight annotations, and 60fps Click-to-Zoom demo videos." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://app.stageshot.workers.dev/" />
+  <meta property="og:image" content="https://app.stageshot.workers.dev/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="StageShot — Screenshot Polish &amp; Framed Demo Studio" />
+  <meta name="twitter:description" content="Turn raw screenshots into 3D launch visuals and 60fps Click-to-Zoom demo videos. 100% browser-local, zero signup." />
+  <meta name="twitter:image" content="https://app.stageshot.workers.dev/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "StageShot",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Web",
+    "url": "https://app.stageshot.workers.dev/",
+    "image": "https://app.stageshot.workers.dev/og-image.png",
+    "description": "Zero-dependency, 100% browser-local screenshot polishing and 60fps Click-to-Zoom demo recording studio.",
+    "featureList": [
+      "Projective 3D perspective tilt and frosted glass bezel",
+      "Auto-Match mesh gradient backdrop extraction",
+      "iPhone Dynamic Island and macOS/Browser window frames",
+      "Spotlight focus, arrows, and scale-locked privacy redaction",
+      "60fps Click-to-Zoom WebM demo recorder with mic and webcam PiP"
+    ],
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free Plan" },
+      { "@type": "Offer", "price": "9", "priceCurrency": "USD", "name": "Pro Monthly" },
+      { "@type": "Offer", "price": "19", "priceCurrency": "USD", "name": "Pro Yearly" }
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='url(%23g)'/%3E%3Crect x='6' y='7' width='12' height='10' rx='2.5' fill='%2309090b' fill-opacity='.9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="js/presets.js" defer></script>
+  <script src="js/samples.js" defer></script>
+  <script src="js/codeShot.js" defer></script>
+  <script src="js/annotations.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/recorder.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "38197ceb9247428fa756e7fd232a9e77"}'></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-logo" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#stageBrandGrad)" />
+            <rect x="6" y="7" width="12" height="10" rx="2.5" fill="#09090b" fill-opacity="0.88" stroke="white" stroke-opacity="0.35" stroke-width="1" />
+            <circle cx="8.5" cy="9.5" r="0.8" fill="#f43f5e" />
+            <circle cx="10.7" cy="9.5" r="0.8" fill="#f59e0b" />
+            <circle cx="12.9" cy="9.5" r="0.8" fill="#10b981" />
+            <defs>
+              <linearGradient id="stageBrandGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7c5cff" />
+                <stop offset="1" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-name">StageShot</span>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Studio Mode">
+          <button type="button" class="mode-btn active" data-mode="image" role="tab" aria-selected="true">Screenshot</button>
+          <button type="button" class="mode-btn" data-mode="code" role="tab" aria-selected="false">Code Shot</button>
+          <button type="button" class="mode-btn" data-mode="video" role="tab" aria-selected="false">Demo Recorder</button>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button type="button" id="btn-paste" class="btn btn-ghost" title="Paste image from clipboard (Ctrl+V)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg>
+          <span>Paste</span>
+          <kbd>Ctrl+V</kbd>
+        </button>
+        <button type="button" id="btn-upload" class="btn btn-ghost" title="Upload PNG/JPG/WebP image">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload</span>
+        </button>
+        <input type="file" id="file-input" accept="image/*" hidden />
+        <button type="button" id="btn-capture-screen" class="btn btn-ghost" title="Capture a single frame from a window or tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Capture Screen</span>
+        </button>
+        <button type="button" id="btn-cycle-sample" class="btn btn-ghost" title="Switch built-in showcase sample">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Cycle Sample</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="btn-plan-pill" class="plan-pill">
+          <span class="plan-dot"></span>
+          <span id="plan-pill-text">Free Plan</span>
+        </button>
+        <button type="button" id="btn-copy-png" class="btn btn-secondary" title="Copy rendered PNG to clipboard (Ctrl+C)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy PNG</span>
+        </button>
+        <button type="button" id="btn-export" class="btn btn-primary" title="Export rendered visual (Ctrl+S)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="btn-export-label">Export PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Column Studio Workspace -->
+    <main class="workspace">
+      <!-- Left Annotation Tool Rail -->
+      <aside class="tool-rail" aria-label="Annotation Tools">
+        <div class="tool-group">
+          <button type="button" class="tool-btn active" data-tool="select" title="Select &amp; Move (V)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l7 17 2.5-6.5L20 12 4 4z"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="crop" title="Crop Image (C)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="arrow" title="Arrow Callout (A)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9 5 19 5 19 15"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="rect" title="Highlight Box (R)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="spotlight" title="Spotlight Focus (S)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="blur" title="Privacy Redact / Pixelate (B)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="badge" title="Numbered Step Badge (N)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10.5 9.5L12.5 8v8"/></svg>
+          </button>
+          <button type="button" class="tool-btn" data-tool="text" title="Text Callout (T)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </button>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="color-swatches" aria-label="Annotation Color">
+          <button type="button" class="swatch-dot active" data-color="#f43f5e" style="background:#f43f5e" title="Coral"></button>
+          <button type="button" class="swatch-dot" data-color="#f59e0b" style="background:#f59e0b" title="Amber"></button>
+          <button type="button" class="swatch-dot" data-color="#10b981" style="background:#10b981" title="Emerald"></button>
+          <button type="button" class="swatch-dot" data-color="#38bdf8" style="background:#38bdf8" title="Sky"></button>
+          <button type="button" class="swatch-dot" data-color="#8b5cf6" style="background:#8b5cf6" title="Violet"></button>
+          <button type="button" class="swatch-dot" data-color="#ffffff" style="background:#ffffff" title="White"></button>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <div class="tool-group">
+          <button type="button" id="btn-undo" class="tool-btn" title="Undo Annotation (Ctrl+Z)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+          </button>
+          <button type="button" id="btn-redo" class="tool-btn" title="Redo Annotation (Ctrl+Y)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+          </button>
+          <button type="button" id="btn-clear-annotations" class="tool-btn danger" title="Clear All Annotations">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-rail-footer">
+          <button type="button" id="btn-shortcuts" class="tool-btn" title="Keyboard Shortcuts (?)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Canvas Stage -->
+      <section class="stage-area" id="stage-area">
+        <div class="drop-overlay" id="drop-overlay">
+          <div class="drop-card">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p>Drop image to stage it instantly</p>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="stage-canvas"></canvas>
+
+          <!-- Inline Text Callout Editor -->
+          <div id="text-editor-popover" class="text-popover hidden">
+            <input type="text" id="text-popover-input" placeholder="Type callout label..." maxlength="60" />
+            <button type="button" id="text-popover-save" class="btn btn-primary btn-xs">Add</button>
+            <button type="button" id="text-popover-cancel" class="btn btn-ghost btn-xs">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Floating Bottom HUD -->
+        <div class="stage-hud">
+          <div class="hud-chip" id="hud-dimensions">1400 × 940 px</div>
+          <button type="button" class="hud-btn" id="hud-reset-tilt" title="Reset 3D Tilt &amp; Rotation">Reset 3D</button>
+          <button type="button" class="hud-btn hidden" id="hud-reset-crop" title="Clear active image crop">Reset Crop</button>
+          <span class="hud-hint" id="hud-hint">Tip: Paste Ctrl+V, drag &amp; drop, or press ? for shortcuts</span>
+
+          <!-- Demo Recorder Controls (visible in video mode) -->
+          <div class="recorder-bar hidden" id="recorder-bar">
+            <span class="hud-sep"></span>
+            <button type="button" class="hud-btn" id="btn-pick-screen">Pick Screen</button>
+            <button type="button" class="hud-btn" id="btn-toggle-mic" title="Toggle microphone audio in recording">Mic</button>
+            <button type="button" class="hud-btn" id="btn-toggle-webcam" title="Toggle circular webcam PiP">Cam PiP</button>
+            <button type="button" class="hud-btn record-btn" id="btn-toggle-record">
+              <span class="rec-dot"></span>
+              <span id="record-btn-label">Start Rec</span>
+            </button>
+            <span class="rec-timer" id="rec-timer">00:00</span>
+            <label class="hud-toggle" title="Click anywhere on the stage to smoothly zoom in">
+              <input type="checkbox" id="chk-click-zoom" checked />
+              <span>Zoom</span>
+            </label>
+            <select id="sel-zoom-level" class="hud-select" title="Click-to-Zoom magnification">
+              <option value="1.5">1.5×</option>
+              <option value="1.85" selected>1.85×</option>
+              <option value="2.0">2.0×</option>
+              <option value="2.5">2.5×</option>
+            </select>
+            <a id="btn-download-webm" class="hud-btn primary hidden" download="stageshot-demo.webm">Download WebM</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="bg">Background</button>
+          <button type="button" class="tab-btn" data-tab="frame">Frame</button>
+          <button type="button" class="tab-btn" data-tab="layout">Layout</button>
+          <button type="button" class="tab-btn" data-tab="export">Export</button>
+        </div>
+
+        <div class="inspector-body">
+          <!-- CODE SHOT CONTROLS (visible in code mode) -->
+          <div id="code-controls-block" class="code-controls hidden">
+            <div class="row-between">
+              <span class="block-label" style="margin:0">Code Shot Snippet</span>
+              <label class="hud-toggle">
+                <input type="checkbox" id="chk-code-lines" checked />
+                <span>Lines</span>
+              </label>
+            </div>
+            <textarea id="inp-code-source" class="code-textarea" spellcheck="false" rows="6" placeholder="Paste code to render..."></textarea>
+            <div class="row-2">
+              <select id="sel-code-theme" class="text-input">
+                <option value="tokyo-night">Tokyo Night</option>
+                <option value="synthwave">Synthwave</option>
+                <option value="github-light">GitHub Light</option>
+              </select>
+              <select id="sel-code-lang" class="text-input">
+                <option value="auto">Auto Lang</option>
+                <option value="typescript">TypeScript</option>
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="rust">Rust</option>
+                <option value="go">Go</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="sql">SQL</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <span>Font Size</span>
+              <input type="range" id="rng-code-size" min="12" max="22" value="15" />
+              <span class="val" id="val-code-size">15px</span>
+            </div>
+            <input type="text" id="inp-code-highlight" class="text-input" placeholder="Highlight lines (e.g. 4-8, 12)" maxlength="40" />
+          </div>
+
+          <!-- TAB: BACKGROUND -->
+          <div class="tab-pane active" id="tab-bg">
+            <div class="control-block">
+              <div class="block-label">Smart Backdrop</div>
+              <div class="row-2">
+                <button type="button" id="btn-auto-match-bg" class="choice-chip" title="Extract harmonious gradient from your screenshot">
+                  <span>Auto-Match</span>
+                </button>
+                <button type="button" id="btn-upload-bg" class="choice-chip" title="Use a custom wallpaper image">
+                  <span>Upload BG</span>
+                </button>
+                <input type="file" id="bg-file-input" accept="image/*" hidden />
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">Studio Mesh Wallpapers</div>
+              <div class="bg-grid" id="bg-swatch-grid"></div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">Custom Gradient</div>
+              <div class="row-2">
+                <label class="color-picker-chip">
+                  <input type="color" id="bg-custom-c1" value="#7c5cff" />
+                  <span>Start</span>
+                </label>
+                <label class="color-picker-chip">
+                  <input type="color" id="bg-custom-c2" value="#0ea5e9" />
+                  <span>End</span>
+                </label>
+              </div>
+              <div class="slider-row">
+                <span>Angle</span>
+                <input type="range" id="rng-bg-angle" min="0" max="360" value="135" />
+                <span class="val" id="val-bg-angle">135°</span>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">Atmosphere</div>
+              <div class="slider-row">
+                <span>Film Grain</span>
+                <input type="range" id="rng-noise" min="0" max="40" value="10" />
+                <span class="val" id="val-noise">10%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: FRAME -->
+          <div class="tab-pane" id="tab-frame">
+            <div class="control-block">
+              <div class="block-label">Window Chrome</div>
+              <div class="chrome-grid" id="chrome-grid">
+                <button type="button" class="choice-chip" data-chrome="none">None</button>
+                <button type="button" class="choice-chip active" data-chrome="macos-dark">macOS Dark</button>
+                <button type="button" class="choice-chip" data-chrome="macos-light">macOS Light</button>
+                <button type="button" class="choice-chip" data-chrome="browser-dark">Browser Dark</button>
+                <button type="button" class="choice-chip" data-chrome="browser-light">Browser Light</button>
+                <button type="button" class="choice-chip" data-chrome="glass">Glass</button>
+                <button type="button" class="choice-chip" data-chrome="minimal">Minimal</button>
+                <button type="button" class="choice-chip" data-chrome="iphone">iPhone</button>
+                <button type="button" class="choice-chip span-2" data-chrome="macbook">MacBook Pro</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">Window Title / URL</div>
+              <input type="text" id="inp-window-title" class="text-input" value="stageshot.app/analytics" placeholder="app.yoursaas.com" />
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">Geometry &amp; Elevation</div>
+              <div class="slider-row">
+                <span>Corner Radius</span>
+                <input type="range" id="rng-radius" min="0" max="36" value="16" />
+                <span class="val" id="val-radius">16px</span>
+              </div>
+              <div class="slider-row">
+                <span>Glass Bezel</span>
+                <input type="range" id="rng-outer-bezel" min="0" max="28" value="0" />
+                <span class="val" id="val-outer-bezel">0px</span>
+              </div>
+              <div class="slider-row">
+                <span>Inner Inset</span>
+                <input type="range" id="rng-inset" min="0" max="40" value="0" />
+                <span class="val" id="val-inset">0px</span>
+              </div>
+              <div class="row-between">
+                <span class="sub-label">Inset Matte Color</span>
+                <input type="color" id="inp-inset-color" value="#0f1117" class="mini-color" />
+              </div>
+              <div class="slider-row">
+                <span>Shadow Depth</span>
+                <input type="range" id="rng-shadow" min="0" max="100" value="65" />
+                <span class="val" id="val-shadow">65%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: LAYOUT -->
+          <div class="tab-pane" id="tab-layout">
+            <div class="control-block">
+              <div class="block-label">Aspect Ratio</div>
+              <div class="ratio-grid" id="ratio-grid">
+                <button type="button" class="choice-chip active" data-ratio="auto">Auto</button>
+                <button type="button" class="choice-chip" data-ratio="16:9">16:9</button>
+                <button type="button" class="choice-chip" data-ratio="4:3">4:3</button>
+                <button type="button" class="choice-chip" data-ratio="1:1">1:1</button>
+                <button type="button" class="choice-chip" data-ratio="9:16">9:16</button>
+                <button type="button" class="choice-chip" data-ratio="og">OG 1200×630</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">Spacing &amp; Scale</div>
+              <div class="slider-row">
+                <span>Padding</span>
+                <input type="range" id="rng-padding" min="0" max="180" value="84" />
+                <span class="val" id="val-padding">84px</span>
+              </div>
+              <div class="slider-row">
+                <span>Card Scale</span>
+                <input type="range" id="rng-scale" min="55" max="110" value="100" />
+                <span class="val" id="val-scale">100%</span>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">3D Perspective Stage</div>
+              <div class="preset-row">
+                <button type="button" class="mini-pill" data-tilt-preset="flat">Flat</button>
+                <button type="button" class="mini-pill" data-tilt-preset="hero-left">Hero Left</button>
+                <button type="button" class="mini-pill" data-tilt-preset="hero-right">Hero Right</button>
+                <button type="button" class="mini-pill" data-tilt-preset="float">Float</button>
+              </div>
+              <div class="slider-row">
+                <span>Tilt X</span>
+                <input type="range" id="rng-tiltx" min="-22" max="22" value="0" />
+                <span class="val" id="val-tiltx">0°</span>
+              </div>
+              <div class="slider-row">
+                <span>Tilt Y</span>
+                <input type="range" id="rng-tilty" min="-22" max="22" value="0" />
+                <span class="val" id="val-tilty">0°</span>
+              </div>
+              <div class="slider-row">
+                <span>Rotate</span>
+                <input type="range" id="rng-rotate" min="-12" max="12" value="0" />
+                <span class="val" id="val-rotate">0°</span>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="row-between">
+                <span class="block-label" style="margin:0">Headline / Caption</span>
+                <label class="switch">
+                  <input type="checkbox" id="chk-caption" />
+                  <span class="slider-switch"></span>
+                </label>
+              </div>
+              <div class="row-2">
+                <div class="seg-group" id="cap-pos-group">
+                  <button type="button" class="seg-btn active" data-cap-pos="top">Top</button>
+                  <button type="button" class="seg-btn" data-cap-pos="bottom">Bottom</button>
+                </div>
+                <div class="seg-group" id="cap-align-group">
+                  <button type="button" class="seg-btn active" data-cap-align="center">Center</button>
+                  <button type="button" class="seg-btn" data-cap-align="left">Left</button>
+                </div>
+              </div>
+              <input type="text" id="inp-caption-title" class="text-input" placeholder="Headline title..." maxlength="72" />
+              <input type="text" id="inp-caption-subtitle" class="text-input" placeholder="Supporting subtitle..." maxlength="110" />
+            </div>
+
+            <div class="control-block">
+              <div class="row-between">
+                <span class="block-label" style="margin:0">Watermark <span class="pro-tag">PRO</span></span>
+                <label class="switch">
+                  <input type="checkbox" id="chk-watermark" checked />
+                  <span class="slider-switch"></span>
+                </label>
+              </div>
+              <input type="text" id="inp-watermark-text" class="text-input" value="Made with StageShot • app.stageshot.workers.dev" placeholder="Your brand or @handle" />
+            </div>
+          </div>
+
+          <!-- TAB: EXPORT -->
+          <div class="tab-pane" id="tab-export">
+            <div class="control-block">
+              <div class="block-label">Format &amp; Resolution</div>
+              <div class="row-3" id="format-grid">
+                <button type="button" class="choice-chip active" data-format="png">PNG</button>
+                <button type="button" class="choice-chip" data-format="webp">WebP <span class="pro-tag">PRO</span></button>
+                <button type="button" class="choice-chip" data-format="jpeg">JPEG</button>
+              </div>
+              <div class="row-3" id="scale-grid" style="margin-top:8px;">
+                <button type="button" class="choice-chip active" data-exp-scale="1">1x</button>
+                <button type="button" class="choice-chip" data-exp-scale="2">2x <span class="pro-tag">PRO</span></button>
+                <button type="button" class="choice-chip" data-exp-scale="3">3x <span class="pro-tag">PRO</span></button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="block-label">1-Click Style Presets</div>
+              <div class="style-presets" id="style-presets-list"></div>
+            </div>
+
+            <div class="control-block">
+              <div class="row-between" style="margin-bottom:4px;">
+                <span class="block-label" style="margin:0">My Saved Presets</span>
+              </div>
+              <div class="save-preset-row">
+                <input type="text" id="inp-preset-name" class="text-input" placeholder="Preset name (optional)" maxlength="36" />
+                <button type="button" id="btn-save-preset" class="btn btn-secondary btn-xs">Save</button>
+              </div>
+              <div class="saved-presets" id="saved-presets-list"></div>
+            </div>
+
+            <div class="control-block">
+              <div class="row-2">
+                <button type="button" id="btn-copy-style-link" class="btn btn-secondary">Copy Style Link</button>
+                <button type="button" id="btn-reset-studio" class="btn btn-secondary">Reset Defaults</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pro Upgrade & License Modal -->
+  <div id="pro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="pro-badge-lg">STAGESHOT PRO</span>
+          <h2 id="pro-modal-title">Ship studio-grade visuals without limits</h2>
+        </div>
+        <button type="button" id="btn-close-modal" class="icon-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="pricing-grid">
+        <button type="button" id="btn-buy-monthly" class="price-box">
+          <div class="price-tier">Monthly</div>
+          <div class="price-amt">$9<span>/mo</span></div>
+          <p>Cancel anytime</p>
+        </button>
+        <button type="button" id="btn-buy-yearly" class="price-box featured">
+          <div class="price-tier">Yearly • Save 82%</div>
+          <div class="price-amt">$19<span>/yr</span></div>
+          <p>Just $1.58/mo • Best value</p>
+        </button>
+      </div>
+
+      <div id="launch-promo-bar" class="promo-banner">
+        <span>Launch offer: use code <code>LAUNCH25</code> for 25% off (first 50 users)</span>
+        <button type="button" id="btn-copy-promo" class="btn btn-secondary btn-xs">Copy</button>
+      </div>
+
+      <ul class="pro-features">
+        <li>2x &amp; 3x Retina ultra-sharp PNG &amp; WebP exports</li>
+        <li>Remove StageShot watermark or customize with your own brand</li>
+        <li>Unlimited saved style presets &amp; commercial usage</li>
+        <li>100% local processing — zero server cost, instant privacy</li>
+      </ul>
+
+      <div class="license-box">
+        <label for="inp-license-key">Have a license key? <span class="muted">Find it in your Polar receipt email</span></label>
+        <div class="license-row">
+          <input type="text" id="inp-license-key" class="text-input" placeholder="STAGE-PRO-XXXX" />
+          <button type="button" id="btn-activate-key" class="btn btn-secondary">Activate</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-upgrade-cta" class="btn btn-primary full-width">Upgrade to Pro — $19/yr (Save 82%)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <span class="pro-badge-lg">WORKFLOW</span>
+          <h2 id="shortcuts-modal-title">Keyboard Shortcuts</h2>
+        </div>
+        <button type="button" id="btn-close-shortcuts" class="icon-close" aria-label="Close shortcuts">&times;</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div class="shortcut-row"><span>Select / Click-Zoom</span><kbd>V</kbd></div>
+        <div class="shortcut-row"><span>Crop Image</span><kbd>C</kbd></div>
+        <div class="shortcut-row"><span>Arrow Callout</span><kbd>A</kbd></div>
+        <div class="shortcut-row"><span>Highlight Box</span><kbd>R</kbd></div>
+        <div class="shortcut-row"><span>Spotlight Focus</span><kbd>S</kbd></div>
+        <div class="shortcut-row"><span>Privacy Blur</span><kbd>B</kbd></div>
+        <div class="shortcut-row"><span>Step Badge</span><kbd>N</kbd></div>
+        <div class="shortcut-row"><span>Text Callout</span><kbd>T</kbd></div>
+        <div class="shortcut-row"><span>Edit Text Label</span><kbd>Dbl-Click</kbd></div>
+        <div class="shortcut-row"><span>Undo / Redo</span><kbd>Ctrl+Z / Y</kbd></div>
+        <div class="shortcut-row"><span>Delete Selected</span><kbd>Del / Bksp</kbd></div>
+        <div class="shortcut-row"><span>Paste / Export</span><kbd>Ctrl+V / S</kbd></div>
+      </div>
+      <div class="modal-links">
+        <span>Guides:</span>
+        <a href="screenshot-mockup.html">3D Mockups</a>
+        <span>•</span>
+        <a href="code-screenshot.html">Code Shots</a>
+        <span>•</span>
+        <a href="demo-recorder.html">Demo Recorder</a>
+        <span>•</span>
+        <a href="iphone-mockup.html">iPhone</a>
+        <span>•</span>
+        <a href="shots-so-alternative.html">Shots.so Alt</a>
+        <span>•</span>
+        <a href="screen-studio-alternative.html">Screen Studio Alt</a>
+        <span>•</span>
+        <a href="carbon-alternative.html">Carbon Alt</a>
+        <span>•</span>
+        <a href="blur-screenshot-online.html">Blur Tool</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>
